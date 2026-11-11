@@ -1,3 +1,4 @@
+const APP_VERSION = '0.1';
 const $ = (id) => document.getElementById(id);
 
 function setStatus(msg, type) {
@@ -132,5 +133,7 @@ $('importFile').addEventListener('change', (ev) => {
   if (f) doImport(f);
   ev.target.value = '';
 });
+$('version').textContent = APP_VERSION;
+$('year').textContent = new Date().getFullYear();
 
 renderVault();
