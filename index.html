@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>La Cassaforte — Cripta / Decripta</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>La Cassaforte<span class="sottotitolo">cripta · decripta</span></h1>
+    <div class="timbro">Riservato<br>AES-256</div>
+  </header>
+  <div class="card">
+    <label for="password">Parola d'ordine</label>
+    <input type="password" id="password" placeholder="la password che apre la cassaforte" autocomplete="off">
+  </div>
+  <div class="card">
+    <label for="input">Messaggio in chiaro / cifrato (Base64)</label>
+    <textarea id="input" placeholder="Scrivi qui il testo..."></textarea>
+    <div class="row">
+      <button id="btnEncrypt">🔒 Cifra</button>
+      <button id="btnDecrypt" class="secondary">🔓 Decifra</button>
+    </div>
+  </div>
+  <div class="card">
+    <label for="output">Risultato</label>
+    <textarea id="output" readonly placeholder="Il risultato apparirà qui..."></textarea>
+    <div class="row">
+      <button id="btnCopy" class="secondary">📋 Copia</button>
+    </div>
+    <p id="status"></p>
+    <p class="hint">Tutto resta nel tuo browser: il testo non esce mai dal computer. AES-256-GCM, chiave derivata dalla parola d'ordine con PBKDF2.</p>
+  </div>
+  <div class="card">
+    <label for="vaultName">Il baule — salva qui il messaggio cifrato</label>
+    <div class="row">
+      <input type="text" id="vaultName" placeholder="nome del messaggio (es. 'appuntamento')">
+      <button id="btnSave" class="secondary" disabled>💾 Salva nel baule</button>
+    </div>
+    <ul id="vaultList" class="vault-list"></ul>
+  </div>
+</main>
+<script src="crypto.js"></script>
+<script src="vault.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
