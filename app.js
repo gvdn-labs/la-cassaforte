@@ -36,6 +36,7 @@ function renderVault() {
   const ul = $('vaultList');
   ul.innerHTML = '';
   const entries = listVault(localStorage);
+  $('btnExport').disabled = entries.length === 0;
   if (!entries.length) {
     const li = document.createElement('li');
     const empty = document.createElement('span');
@@ -81,6 +82,32 @@ function renderVault() {
   }
 }
 
+function doExport() {
+  if (!listVault(localStorage).length) { setStatus('✗ Il baule è vuoto: niente da esportare.', 'err'); return; }
+  const blob = new Blob([exportVault(localStorage)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'baule-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  setStatus('⬇ Backup esportato: conservalo in un posto sicuro (contiene solo testi cifrati, mai in chiaro).', 'ok');
+}
+
+function doImport(file) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const res = importVault(localStorage, String(reader.result));
+      renderVault();
+      setStatus('⬆ Importati ' + res.added + ' messaggi (' + res.skipped + ' già presenti, saltati). Totale nel baule: ' + res.total + '.', 'ok');
+    } catch (e) {
+      setStatus('✗ Importazione fallita: ' + e.message, 'err');
+    }
+  };
+  reader.onerror = () => setStatus('✗ Impossibile leggere il file.', 'err');
+  reader.readAsText(file);
+}
+
 $('btnEncrypt').addEventListener('click', doEncrypt);
 $('btnDecrypt').addEventListener('click', doDecrypt);
 $('btnCopy').addEventListener('click', async () => {
@@ -97,6 +124,13 @@ $('btnSave').addEventListener('click', () => {
   } catch (e) {
     setStatus('✗ ' + e.message, 'err');
   }
+});
+$('btnExport').addEventListener('click', doExport);
+$('btnImport').addEventListener('click', () => $('importFile').click());
+$('importFile').addEventListener('change', (ev) => {
+  const f = ev.target.files[0];
+  if (f) doImport(f);
+  ev.target.value = '';
 });
 
 renderVault();

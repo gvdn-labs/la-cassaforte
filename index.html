@@ -39,6 +39,11 @@
       <input type="text" id="vaultName" placeholder="nome del messaggio (es. 'appuntamento')">
       <button id="btnSave" class="secondary" disabled>💾 Salva nel baule</button>
     </div>
+    <div class="row">
+      <button id="btnExport" class="secondary" disabled>⬇ Esporta backup</button>
+      <button id="btnImport" class="secondary">⬆ Importa backup</button>
+      <input type="file" id="importFile" accept=".json,application/json" hidden>
+    </div>
     <ul id="vaultList" class="vault-list"></ul>
   </div>
 </main>
