@@ -1,10 +1,51 @@
-const APP_VERSION = '1.2';
+const APP_VERSION = '1.3';
 const $ = (id) => document.getElementById(id);
 
 function setStatus(msg, type) {
   const s = $('status');
   s.textContent = msg;
   s.className = type || '';
+}
+
+function passwordScore(pw) {
+  let s = 0;
+  if (pw.length >= 8) s++;
+  if (pw.length >= 12) s++;
+  if (/[a-z]/.test(pw) && /[A-Z]/.test(pw)) s++;
+  if (/\d/.test(pw)) s++;
+  if (/[^a-zA-Z0-9]/.test(pw)) s++;
+  return s;
+}
+
+function updatePwStrength() {
+  const pw = $('password').value;
+  const box = $('pwStrength');
+  if (!pw) { box.hidden = true; return; }
+  box.hidden = false;
+  const s = passwordScore(pw);
+  $('pwBar').className = 'pw-bar-fill w' + Math.min(100, s * 20) + (s >= 4 ? ' ok' : '');
+  $('pwLabel').textContent = s <= 2 ? 'debole' : s === 3 ? 'media' : s === 4 ? 'forte' : 'molto forte';
+}
+
+let idleTimer = null;
+function armIdleLock() {
+  clearTimeout(idleTimer);
+  idleTimer = setTimeout(lockApp, 5 * 60 * 1000);
+}
+
+function clearSensitive() {
+  $('input').value = '';
+  $('output').value = '';
+  $('password').value = '';
+  $('sharePanel').hidden = true;
+  $('shareLink').value = '';
+  $('qrBox').hidden = true;
+  updatePwStrength();
+}
+
+function lockApp() {
+  clearSensitive();
+  setStatus('🔒 Bloccata per inattività (5 min): i campi sono stati svuotati.', 'ok');
 }
 
 async function doEncrypt() {
@@ -146,6 +187,23 @@ function renderQr(text) {
 }
 
 $('btnEncrypt').addEventListener('click', doEncrypt);
+$('btnTogglePw').addEventListener('click', () => {
+  const inp = $('password');
+  const show = inp.type === 'password';
+  inp.type = show ? 'text' : 'password';
+  $('btnTogglePw').textContent = show ? '🙈' : '👁';
+});
+$('password').addEventListener('input', updatePwStrength);
+$('btnClear').addEventListener('click', () => {
+  clearSensitive();
+  setStatus('🧹 Campi puliti.', 'ok');
+  $('input').focus();
+});
+document.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); doEncrypt(); }
+});
+['click', 'keydown', 'input', 'scroll'].forEach(ev => document.addEventListener(ev, armIdleLock, { passive: true }));
+armIdleLock();
 $('btnDecrypt').addEventListener('click', doDecrypt);
 $('btnCopy').addEventListener('click', async () => {
   if (!$('output').value) return;

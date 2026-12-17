@@ -17,8 +17,15 @@
     <p class="banner-text">📩 Hai aperto un link con un <strong>messaggio cifrato</strong>: inserisci la parola d'ordine (che ti è stata data a voce o su un altro canale) e premi <strong>🔓 Decifra</strong>.</p>
   </div>
   <div class="card">
-    <label for="password">Parola d'ordine</label>
-    <input type="password" id="password" placeholder="la password che apre la cassaforte" autocomplete="off">
+    <label for="password">Parola d'ordine <span class="meta">(Ctrl+Invio per cifrare)</span></label>
+    <div class="pw-row">
+      <input type="password" id="password" placeholder="la password che apre la cassaforte" autocomplete="off">
+      <button type="button" id="btnTogglePw" class="secondary pw-toggle" title="Mostra/nascondi" aria-label="Mostra o nascondi la parola d'ordine">👁</button>
+    </div>
+    <div class="pw-strength" id="pwStrength" hidden>
+      <div class="pw-bar"><div class="pw-bar-fill" id="pwBar"></div></div>
+      <span class="meta" id="pwLabel"></span>
+    </div>
   </div>
   <div class="card">
     <label for="input">Messaggio in chiaro / cifrato (Base64)</label>
@@ -33,6 +40,7 @@
     <textarea id="output" readonly placeholder="Il risultato apparirà qui..."></textarea>
     <div class="row">
       <button id="btnCopy" class="secondary">📋 Copia</button>
+      <button id="btnClear" class="secondary">🧹 Pulisci tutto</button>
     </div>
     <div id="sharePanel" class="share-panel" hidden>
       <label>Condividi il messaggio cifrato</label>
@@ -48,7 +56,7 @@
       <p class="hint">Il link contiene solo testo cifrato (dopo # non viene mai inviato a un server). La parola d'ordine va data su un canale separato: mai nello stesso messaggio!</p>
       <p id="shareWarn" class="hint warn" hidden>⚠️ Pagina aperta in locale (file://): il link contiene il percorso del tuo PC e non serve agli altri. Per condividere ora usa <strong>📋 Copia</strong> (testo cifrato da incollare) o il QR; per avere link veri metti la pagina online (GitHub Pages) o avviala con <code>python3 -m http.server</code>.</p>
     </div>
-    <p id="status"></p>
+    <p id="status" aria-live="polite"></p>
     <p class="hint">Tutto resta nel tuo browser: il testo non esce mai dal computer. AES-256-GCM, chiave derivata dalla parola d'ordine con PBKDF2.</p>
   </div>
   <div class="card">

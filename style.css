@@ -120,3 +120,22 @@ footer a { color: var(--red); }#receivedBanner { border-color: var(--red); backg
 .qr-box { margin-top: .75rem; display: flex; justify-content: center; }
 .qr-box svg { background: #fff; border: 2px solid var(--ink); padding: 8px; }
 .hint.warn { color: var(--red); font-style: normal; }
+.pw-row { display: flex; gap: .5rem; }
+.pw-row input { flex: 1; }
+.pw-toggle { padding: .4rem .7rem; }
+.pw-strength { margin-top: .5rem; display: flex; align-items: center; gap: .5rem; }
+.pw-bar { flex: 1; height: 8px; border: 2px solid var(--ink); background: #fff; }
+.pw-bar-fill { height: 100%; width: 0; background: var(--red); transition: width .15s; }
+.pw-bar-fill.w20 { width: 20%; }
+.pw-bar-fill.w40 { width: 40%; }
+.pw-bar-fill.w60 { width: 60%; }
+.pw-bar-fill.w80 { width: 80%; }
+.pw-bar-fill.w100 { width: 100%; }
+.pw-bar-fill.ok { background: var(--green); }
+:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+.qr-box img { background: #fff; border: 2px solid var(--ink); padding: 8px; max-width: 260px; }
+@media (max-width: 560px) {
+  body { padding: 1.5rem .75rem; }
+  h1 { font-size: 1.6rem; }
+  .timbro { width: 72px; height: 72px; font-size: .55rem; }
+}
