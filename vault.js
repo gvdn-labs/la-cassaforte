@@ -15,10 +15,10 @@ function listVault(storage) {
 
 function saveToVault(storage, name, payload) {
   const cleanName = (name || '').trim();
-  if (!cleanName) throw new Error('Inserisci un nome per il messaggio');
-  if (!payload) throw new Error('Nessun messaggio cifrato da salvare');
+  if (!cleanName) throw new Error('ERR_VAULT_NAME');
+  if (!payload) throw new Error('ERR_VAULT_PAYLOAD');
   const entries = listVault(storage);
-  if (entries.some(e => e.name === cleanName)) throw new Error('Esiste già un messaggio con questo nome');
+  if (entries.some(e => e.name === cleanName)) throw new Error('ERR_VAULT_DUP');
   entries.push({ name: cleanName, payload: payload, savedAt: new Date().toISOString() });
   storage.setItem(VAULT_KEY, JSON.stringify(entries));
   return entries;
@@ -44,10 +44,10 @@ function importVault(storage, jsonText) {
   try {
     data = JSON.parse(jsonText);
   } catch (e) {
-    throw new Error('file non valido: non è un JSON leggibile');
+    throw new Error('ERR_IMPORT_JSON');
   }
   const rawEntries = Array.isArray(data) ? data : (data && Array.isArray(data.entries) ? data.entries : null);
-  if (!rawEntries) throw new Error('formato backup non riconosciuto');
+  if (!rawEntries) throw new Error('ERR_IMPORT_FORMAT');
   const clean = [];
   for (const e of rawEntries) {
     if (e && typeof e.name === 'string' && typeof e.payload === 'string' && e.name.trim() && e.payload) {
@@ -58,7 +58,7 @@ function importVault(storage, jsonText) {
       });
     }
   }
-  if (!clean.length) throw new Error('nessuna voce valida nel backup');
+  if (!clean.length) throw new Error('ERR_IMPORT_EMPTY');
   const existing = listVault(storage);
   const names = new Set(existing.map(e => e.name));
   let added = 0;

@@ -1,6 +1,9 @@
 import cryptoLib from './crypto.js';
 import vaultLib from './vault.js';
 import shareLib from './share.js';
+import i18nLib from './i18n.js';
+
+const { I18N, detectLang, normalizeLang, LANGS } = i18nLib;
 
 const { encryptText, decryptText } = cryptoLib;
 const { listVault, saveToVault, deleteFromVault, exportVault, importVault, VAULT_KEY } = vaultLib;
@@ -161,5 +164,20 @@ const big = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. '.repeat(2
 const bigCt = await encryptText(big, password);
 if ((await decryptText(bigCt, password)) !== big) { console.error('FAIL: round-trip messaggio grande'); process.exit(1); }
 console.log('PASS: round-trip messaggio grande (~' + Math.round(big.length / 1024) + ' KB, chunking Base64 ok)');
+
+const keysIt = Object.keys(I18N.it).sort().join(',');
+const keysEn = Object.keys(I18N.en).sort().join(',');
+if (keysIt !== keysEn) { console.error('FAIL: dizionari it/en con chiavi diverse'); process.exit(1); }
+console.log('PASS: dizionari it/en con le stesse ' + Object.keys(I18N.it).length + ' chiavi');
+
+if (detectLang('?lang=en', '', null, 'it-IT') !== 'en') { console.error('FAIL: lang da query'); process.exit(1); }
+if (detectLang('', '#msg=abc&lang=en', null, 'it') !== 'en') { console.error('FAIL: lang da hash'); process.exit(1); }
+if (detectLang('', '', 'en', 'it-IT') !== 'en') { console.error('FAIL: lang salvata'); process.exit(1); }
+if (detectLang('', '', null, 'fr-FR') !== 'it') { console.error('FAIL: fallback browser'); process.exit(1); }
+if (detectLang('?lang=es', '', null, 'en-US') !== 'en') { console.error('FAIL: lingua non supportata ignorata'); process.exit(1); }
+console.log('PASS: detectLang — URL ?lang > hash &lang > salvata > browser > default it');
+
+if (normalizeLang('es') !== null || normalizeLang('EN') !== null || normalizeLang('en') !== 'en') { console.error('FAIL: normalizeLang'); process.exit(1); }
+console.log('PASS: normalizeLang accetta solo le lingue supportate');
 
 console.log('Tutti i test superati ✅');

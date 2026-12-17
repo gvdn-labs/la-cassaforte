@@ -10,17 +10,21 @@
 <body>
 <main>
   <header>
-    <h1>La Cassaforte<span class="sottotitolo">cripta · decripta</span></h1>
-    <div class="timbro">Riservato<br>AES-256</div>
+    <h1><span data-i18n="appName">La Cassaforte</span><span class="sottotitolo" data-i18n="subtitle">cripta · decripta</span></h1>
+    <div class="lang-switch" role="group" aria-label="Language / Lingua">
+      <button type="button" id="langIt" class="secondary lang-btn active">ITA</button>
+      <button type="button" id="langEn" class="secondary lang-btn">ENG</button>
+    </div>
+    <div class="timbro"><span data-i18n="stampLine1">Riservato</span><br><span data-i18n="stampLine2">AES-256</span></div>
   </header>
   <div class="card" id="receivedBanner" hidden>
-    <p class="banner-text">📩 Hai aperto un link con un <strong>messaggio cifrato</strong>: inserisci la parola d'ordine (che ti è stata data a voce o su un altro canale) e premi <strong>🔓 Decifra</strong>.</p>
+    <p class="banner-text" data-i18n="bannerReceived">📩 Hai aperto un link con un <strong>messaggio cifrato</strong>: inserisci la parola d'ordine (che ti è stata data a voce o su un altro canale) e premi <strong>🔓 Decifra</strong>.</p>
   </div>
   <div class="card">
-    <label for="password">Parola d'ordine <span class="meta">(Ctrl+Invio per cifrare)</span></label>
+    <label for="password"><span data-i18n="lblPassword">Parola d'ordine</span> <span class="meta" data-i18n="pwHint">(Ctrl+Invio per cifrare)</span></label>
     <div class="pw-row">
-      <input type="password" id="password" placeholder="la password che apre la cassaforte" autocomplete="off">
-      <button type="button" id="btnTogglePw" class="secondary pw-toggle" title="Mostra/nascondi" aria-label="Mostra o nascondi la parola d'ordine">👁</button>
+      <input type="password" id="password" data-i18n-ph="phPassword" placeholder="la password che apre la cassaforte" autocomplete="off">
+      <button type="button" id="btnTogglePw" class="secondary pw-toggle" title="Mostra/nascondi" data-i18n-title="togglePw" aria-label="Mostra o nascondi la parola d'ordine">👁</button>
     </div>
     <div class="pw-strength" id="pwStrength" hidden>
       <div class="pw-bar"><div class="pw-bar-fill" id="pwBar"></div></div>
@@ -28,60 +32,61 @@
     </div>
   </div>
   <div class="card">
-    <label for="input">Messaggio in chiaro / cifrato (Base64)</label>
-    <textarea id="input" placeholder="Scrivi qui il testo..."></textarea>
+    <label for="input" data-i18n="lblInput">Messaggio in chiaro / cifrato (Base64)</label>
+    <textarea id="input" data-i18n-ph="phInput" placeholder="Scrivi qui il testo..."></textarea>
     <div class="row">
-      <button id="btnEncrypt">🔒 Cifra</button>
-      <button id="btnDecrypt" class="secondary">🔓 Decifra</button>
+      <button id="btnEncrypt" data-i18n="btnEncrypt">🔒 Cifra</button>
+      <button id="btnDecrypt" class="secondary" data-i18n="btnDecrypt">🔓 Decifra</button>
     </div>
   </div>
   <div class="card">
-    <label for="output">Risultato</label>
-    <textarea id="output" readonly placeholder="Il risultato apparirà qui..."></textarea>
+    <label for="output" data-i18n="lblOutput">Risultato</label>
+    <textarea id="output" readonly data-i18n-ph="phOutput" placeholder="Il risultato apparirà qui..."></textarea>
     <div class="row">
-      <button id="btnCopy" class="secondary">📋 Copia</button>
-      <button id="btnClear" class="secondary">🧹 Pulisci tutto</button>
+      <button id="btnCopy" class="secondary" data-i18n="btnCopy">📋 Copia</button>
+      <button id="btnClear" class="secondary" data-i18n="btnClear">🧹 Pulisci tutto</button>
     </div>
     <div id="sharePanel" class="share-panel" hidden>
-      <label>Condividi il messaggio cifrato</label>
+      <label data-i18n="shareTitle">Condividi il messaggio cifrato</label>
       <div class="row">
-        <button id="btnCopyLink" class="secondary">🔗 Copia link</button>
-        <button id="btnQr" class="secondary">📱 QR</button>
-        <button id="btnShare" class="secondary">📤 Condividi…</button>
+        <button id="btnCopyLink" class="secondary" data-i18n="btnCopyLink">🔗 Copia link</button>
+        <button id="btnQr" class="secondary" data-i18n="btnQr">📱 QR</button>
+        <button id="btnShare" class="secondary" data-i18n="btnShare">📤 Condividi…</button>
       </div>
       <div class="row">
-        <input type="text" id="shareLink" readonly placeholder="il link apparirà qui">
+        <input type="text" id="shareLink" readonly data-i18n-ph="phShareLink" placeholder="il link apparirà qui">
       </div>
       <div id="qrBox" class="qr-box" hidden></div>
-      <p class="hint">Il link contiene solo testo cifrato (dopo # non viene mai inviato a un server). La parola d'ordine va data su un canale separato: mai nello stesso messaggio!</p>
-      <p id="shareWarn" class="hint warn" hidden>⚠️ Pagina aperta in locale (file://): il link contiene il percorso del tuo PC e non serve agli altri. Per condividere ora usa <strong>📋 Copia</strong> (testo cifrato da incollare) o il QR; per avere link veri metti la pagina online (GitHub Pages) o avviala con <code>python3 -m http.server</code>.</p>
+      <p class="hint" data-i18n="shareHint">Il link contiene solo testo cifrato (dopo # non viene mai inviato a un server). La parola d'ordine va data su un canale separato: mai nello stesso messaggio!</p>
+      <p id="shareWarn" class="hint warn" data-i18n="shareWarn" hidden>⚠️ Pagina aperta in locale (file://): il link contiene il percorso del tuo PC e non serve agli altri.</p>
     </div>
     <p id="status" aria-live="polite"></p>
-    <p class="hint">Tutto resta nel tuo browser: il testo non esce mai dal computer. AES-256-GCM, chiave derivata dalla parola d'ordine con PBKDF2.</p>
+    <p class="hint" data-i18n="hintBottom">Tutto resta nel tuo browser: il testo non esce mai dal computer. AES-256-GCM, chiave derivata dalla parola d'ordine con PBKDF2.</p>
   </div>
   <div class="card">
-    <label for="vaultName">Il baule — salva qui il messaggio cifrato</label>
+    <label for="vaultName" data-i18n="vaultTitle">Il baule — salva qui il messaggio cifrato</label>
     <div class="row">
-      <input type="text" id="vaultName" placeholder="nome del messaggio (es. 'appuntamento')">
-      <button id="btnSave" class="secondary" disabled>💾 Salva nel baule</button>
+      <input type="text" id="vaultName" data-i18n-ph="phVaultName" placeholder="nome del messaggio (es. 'appuntamento')">
+      <button id="btnSave" class="secondary" disabled data-i18n="btnSave">💾 Salva nel baule</button>
     </div>
     <div class="row">
-      <button id="btnExport" class="secondary" disabled>⬇ Esporta backup</button>
-      <button id="btnImport" class="secondary">⬆ Importa backup</button>
+      <button id="btnExport" class="secondary" disabled data-i18n="btnExport">⬇ Esporta backup</button>
+      <button id="btnImport" class="secondary" data-i18n="btnImport">⬆ Importa backup</button>
       <input type="file" id="importFile" accept=".json,application/json" hidden>
     </div>
     <ul id="vaultList" class="vault-list"></ul>
   </div>
-    <footer>
-    <span class="firma">La Cassaforte</span>
-    <span class="tech">AES-256-GCM · PBKDF2 · 100% lato client: nessun dato esce dal browser</span>
-    <span class="meta">v<span id="version"></span> · © <span id="year"></span></span>
+  <footer>
+    <span class="firma">✒️ <span data-i18n="appName">La Cassaforte</span> — gvdn-labs &amp; Vibe Code</span>
+    <span class="tech" data-i18n="footerTech">AES-256-GCM · PBKDF2 · 100% lato client: nessun dato esce dal browser</span>
+    <span class="meta">v<span id="version"></span> · © <span id="year"></span> · <a href="https://github.com/gvdn-labs/la-cassaforte" target="_blank" rel="noopener" data-i18n="footerRepo">repo su GitHub</a></span>
   </footer>
 </main>
 <script src="crypto.js"></script>
 <script src="vault.js"></script>
 <script src="qr.js"></script>
 <script src="share.js"></script>
+<script src="i18n.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

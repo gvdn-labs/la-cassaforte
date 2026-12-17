@@ -139,3 +139,6 @@ footer a { color: var(--red); }#receivedBanner { border-color: var(--red); backg
   h1 { font-size: 1.6rem; }
   .timbro { width: 72px; height: 72px; font-size: .55rem; }
 }
+.lang-switch { display: flex; gap: .25rem; }
+.lang-btn { padding: .3rem .6rem; font-size: .75rem; box-shadow: 2px 2px 0 rgba(26,26,26,.35); }
+.lang-btn.active { background: var(--ink); color: var(--paper-light); }
