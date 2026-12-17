@@ -34,6 +34,17 @@ Nessun server, nessuna registrazione: il testo non esce mai dal tuo computer.
 3. Per riaprire: incolla la stringa → 🔓 Decifra → stessa parola d'ordine
 4. Facoltativo: salva il messaggio cifrato nel baule con un nome, ed esporta il backup JSON
 
+## 🔗 Condivisione sicura (v1.2)
+
+Dopo aver cifrato si apre il pannello **Condividi**:
+
+- **🔗 Copia link**: genera `index.html#msg=<cifrato>` — la parte dopo `#` non viene mai inviata a un server
+- **📱 QR**: QR del link generato **in locale** (`qr.js`), da far scansionare di persona
+- **📤 Condividi…**: usa il foglio di condivisione del telefono (WhatsApp, Telegram, email…), con fallback su copia negli appunti
+
+Chi apre il link vede un banner e il campo già riempito: basta inserire la **parola d'ordine** e premere **🔓 Decifra**.
+Regola d'oro: la parola d'ordine si comunica **su un canale diverso** dal link (voce, SMS), mai nello stesso messaggio.
+
 ## 🧪 Test
 Con  Node.js installato:
 
@@ -60,4 +71,8 @@ IndexedDB al posto di localStorage
 Moduli ES6 (import/export)
 Test automatici su GitHub Actions a ogni push
 
-## VERSIONE 0.1
+## VERSIONE 1.2
+
+- v1.2: condivisione in pagina (link `#msg=`, QR locale, Web Share) + test per `share.js`
+- v1.1: footer con firma e info
+- v0.1: versione iniziale (cifra/decifra + baule + backup JSON)

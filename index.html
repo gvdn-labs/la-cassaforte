@@ -12,6 +12,9 @@
     <h1>La Cassaforte<span class="sottotitolo">cripta · decripta</span></h1>
     <div class="timbro">Riservato<br>AES-256</div>
   </header>
+  <div class="card" id="receivedBanner" hidden>
+    <p class="banner-text">📩 Hai aperto un link con un <strong>messaggio cifrato</strong>: inserisci la parola d'ordine (che ti è stata data a voce o su un altro canale) e premi <strong>🔓 Decifra</strong>.</p>
+  </div>
   <div class="card">
     <label for="password">Parola d'ordine</label>
     <input type="password" id="password" placeholder="la password che apre la cassaforte" autocomplete="off">
@@ -29,6 +32,19 @@
     <textarea id="output" readonly placeholder="Il risultato apparirà qui..."></textarea>
     <div class="row">
       <button id="btnCopy" class="secondary">📋 Copia</button>
+    </div>
+    <div id="sharePanel" class="share-panel" hidden>
+      <label>Condividi il messaggio cifrato</label>
+      <div class="row">
+        <button id="btnCopyLink" class="secondary">🔗 Copia link</button>
+        <button id="btnQr" class="secondary">📱 QR</button>
+        <button id="btnShare" class="secondary">📤 Condividi…</button>
+      </div>
+      <div class="row">
+        <input type="text" id="shareLink" readonly placeholder="il link apparirà qui">
+      </div>
+      <div id="qrBox" class="qr-box" hidden></div>
+      <p class="hint">Il link contiene solo testo cifrato (dopo # non viene mai inviato a un server). La parola d'ordine va data su un canale separato: mai nello stesso messaggio!</p>
     </div>
     <p id="status"></p>
     <p class="hint">Tutto resta nel tuo browser: il testo non esce mai dal computer. AES-256-GCM, chiave derivata dalla parola d'ordine con PBKDF2.</p>
@@ -54,6 +70,8 @@
 </main>
 <script src="crypto.js"></script>
 <script src="vault.js"></script>
+<script src="qr.js"></script>
+<script src="share.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

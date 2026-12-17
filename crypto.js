@@ -57,3 +57,6 @@ async function decryptText(payloadBase64, password) {
   const plaintext = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: iv }, key, ciphertext);
   return decoder.decode(plaintext);
 }
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = { encryptText, decryptText };
+}

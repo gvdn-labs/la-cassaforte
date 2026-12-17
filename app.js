@@ -1,4 +1,4 @@
-const APP_VERSION = '0.1';
+const APP_VERSION = '1.2';
 const $ = (id) => document.getElementById(id);
 
 function setStatus(msg, type) {
@@ -14,7 +14,8 @@ async function doEncrypt() {
     setStatus('Cifratura in corso...');
     $('output').value = await encryptText($('input').value, $('password').value);
     $('btnSave').disabled = false;
-    setStatus('✓ Testo cifrato! Copia il risultato oppure salvalo nel baule.', 'ok');
+    showSharePanel();
+    setStatus('✓ Testo cifrato! Copia il risultato, salvalo nel baule o condividilo.', 'ok');
   } catch (e) {
     setStatus('✗ Errore durante la cifratura.', 'err');
   }
@@ -27,6 +28,8 @@ async function doDecrypt() {
     setStatus('Decifratura in corso...');
     $('output').value = await decryptText($('input').value.trim(), $('password').value);
     $('btnSave').disabled = true;
+    $('sharePanel').hidden = true;
+    $('shareLink').value = '';
     setStatus('✓ Testo decifrato!', 'ok');
   } catch (e) {
     setStatus('✗ Parola d\'ordine errata o messaggio corrotto.', 'err');
@@ -78,6 +81,16 @@ function renderVault() {
     });
     right.append(loadBtn, delBtn);
 
+    const shareBtn = document.createElement('button');
+    shareBtn.className = 'secondary';
+    shareBtn.textContent = '🔗';
+    shareBtn.title = 'Copia link di condivisione';
+    shareBtn.addEventListener('click', () => {
+      $('output').value = entry.payload;
+      showSharePanel();
+    });
+    right.appendChild(shareBtn);
+
     li.append(left, right);
     ul.appendChild(li);
   }
@@ -109,12 +122,59 @@ function doImport(file) {
   reader.readAsText(file);
 }
 
+function showSharePanel() {
+  const payload = $('output').value;
+  if (!payload) { setStatus('✗ Niente da condividere: cifra prima un messaggio.', 'err'); return; }
+  const link = buildShareLink(location.href.split('#')[0], payload);
+  $('shareLink').value = link;
+  $('sharePanel').hidden = false;
+  renderQr(link);
+}
+
+function renderQr(text) {
+  const box = $('qrBox');
+  box.innerHTML = '';
+  const qr = qrcode(0, 'M');
+  qr.addData(text);
+  qr.make();
+  box.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+  box.hidden = false;
+}
+
 $('btnEncrypt').addEventListener('click', doEncrypt);
 $('btnDecrypt').addEventListener('click', doDecrypt);
 $('btnCopy').addEventListener('click', async () => {
   if (!$('output').value) return;
   await navigator.clipboard.writeText($('output').value);
   setStatus('📋 Risultato copiato negli appunti', 'ok');
+});
+$('btnCopyLink').addEventListener('click', async () => {
+  if (!$('shareLink').value) return;
+  await navigator.clipboard.writeText($('shareLink').value);
+  setStatus('🔗 Link copiato: invialo come preferisci (contiene solo testo cifrato).', 'ok');
+});
+$('btnQr').addEventListener('click', () => {
+  const box = $('qrBox');
+  if (box.hidden) {
+    if (!$('shareLink').value) { setStatus('✗ Nessun link: cifra prima un messaggio.', 'err'); return; }
+    renderQr($('shareLink').value);
+  } else {
+    box.hidden = true;
+  }
+});
+$('btnShare').addEventListener('click', async () => {
+  const link = $('shareLink').value;
+  if (!link) { setStatus('✗ Nessun link da condividere: cifra prima un messaggio.', 'err'); return; }
+  const text = buildShareText(link);
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: 'La Cassaforte — messaggio cifrato', text: text });
+      setStatus('📤 Inviato dal foglio di condivisione!', 'ok');
+    } catch (e) { /* l'utente ha annullato */ }
+  } else {
+    await navigator.clipboard.writeText(text);
+    setStatus('📋 Messaggio + link copiati negli appunti (qui Web Share non è supportato).', 'ok');
+  }
 });
 $('btnSave').addEventListener('click', () => {
   try {
@@ -135,5 +195,11 @@ $('importFile').addEventListener('change', (ev) => {
 });
 $('version').textContent = APP_VERSION;
 $('year').textContent = new Date().getFullYear();
+
+const received = parseShareHash(location.hash);
+if (received) {
+  $('input').value = received;
+  $('receivedBanner').hidden = false;
+}
 
 renderVault();

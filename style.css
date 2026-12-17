@@ -113,4 +113,9 @@ footer {
   gap: .25rem;
 }
 footer .firma strong { color: var(--ink); }
-footer a { color: var(--red); }
+footer a { color: var(--red); }#receivedBanner { border-color: var(--red); background: #fdecea; }
+.banner-text { margin: 0; font-family: 'Courier New', monospace; font-size: .85rem; color: var(--red); }
+.share-panel { border-top: 1px dashed #999; margin-top: 1rem; padding-top: .75rem; }
+.share-panel label { margin-bottom: .5rem; }
+.qr-box { margin-top: .75rem; display: flex; justify-content: center; }
+.qr-box svg { background: #fff; border: 2px solid var(--ink); padding: 8px; }
