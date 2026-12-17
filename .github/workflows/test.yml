@@ -1,0 +1,20 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Controllo sintassi
+        run: node --check app.js && node --check crypto.js && node --check vault.js && node --check share.js && node --check qr.js
+      - name: Test automatici
+        run: node test.mjs

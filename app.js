@@ -138,7 +138,10 @@ function renderQr(text) {
   const qr = qrcode(0, 'M');
   qr.addData(text);
   qr.make();
-  box.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+  const img = document.createElement('img');
+  img.src = qr.createDataURL(6, 4);
+  img.alt = 'QR del messaggio cifrato';
+  box.appendChild(img);
   box.hidden = false;
 }
 

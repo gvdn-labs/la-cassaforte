@@ -135,4 +135,31 @@ console.log('PASS: buildShareText include il link');
 if (linkShareable('file:') !== false || linkShareable('https:') !== true || linkShareable('http:') !== true) { console.error('FAIL: linkShareable'); process.exit(1); }
 console.log('PASS: linkShareable — file:// non condivisibile, http/https sì');
 
+const marker = 'ZEBRA-UNICO-98765';
+const secret2 = marker + ' — ' + secret;
+const ctMark = await encryptText(secret2, password);
+if (ctMark.includes(marker)) { console.error('FAIL: plaintext presente nel ciphertext'); process.exit(1); }
+console.log('PASS: il ciphertext non contiene testo in chiaro (marcatore assente)');
+if ((await decryptText(ctMark, password)) !== secret2) { console.error('FAIL: round-trip con marcatore'); process.exit(1); }
+console.log('PASS: round-trip con marcatore unicode');
+
+const packed = Uint8Array.from(atob(ctMark), c => c.charCodeAt(0));
+if (packed.length < 16 + 12 + 16) { console.error('FAIL: struttura payload troppo corta'); process.exit(1); }
+console.log('PASS: payload = salt(16B) + IV(12B) + ciphertext+tag(>=16B)');
+
+let badB64 = false;
+try { await decryptText('!!!non-valido!!!', password); } catch { badB64 = true; }
+if (!badB64) { console.error('FAIL: base64 malformato accettato'); process.exit(1); }
+console.log('PASS: base64 malformato rifiutato');
+
+let shortP = false;
+try { await decryptText(btoa('abcde'), password); } catch { shortP = true; }
+if (!shortP) { console.error('FAIL: payload troppo corto accettato'); process.exit(1); }
+console.log('PASS: payload troppo corto rifiutato');
+
+const big = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. '.repeat(2000);
+const bigCt = await encryptText(big, password);
+if ((await decryptText(bigCt, password)) !== big) { console.error('FAIL: round-trip messaggio grande'); process.exit(1); }
+console.log('PASS: round-trip messaggio grande (~' + Math.round(big.length / 1024) + ' KB, chunking Base64 ok)');
+
 console.log('Tutti i test superati ✅');
