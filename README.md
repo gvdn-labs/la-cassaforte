@@ -1,80 +1,61 @@
 # 🔐 La Cassaforte
 
-Pagina web statica per **cifrare e decifrare messaggi** direttamente nel browser.
-Nessun server, nessuna registrazione: il testo non esce mai dal tuo computer.
+![test](https://github.com/gvdn-labs/la-cassaforte/actions/workflows/test.yml/badge.svg)
+
+Pagina web statica per **cifrare e decifrare messaggi direttamente nel browser**.
+**100% lato client**: nessun server, nessuna registrazione, nessuna chiamata di rete — il testo non esce mai dal tuo dispositivo.
+Zero dipendenze esterne (tutto vendored in locale).
 
 ## ✨ Funzionalità
 
-- **Cifratura AES-256-GCM** con chiave derivata dalla tua "parola d'ordine" via **PBKDF2** (210.000 iterazioni, SHA-256)
-- Salt e IV casuali per ogni messaggio: cifrare due volte lo stesso testo dà risultati diversi
-- Verifica di integrità: un messaggio manomesso viene rifiutato
-- **Baule** nel browser (`localStorage`): salva i messaggi cifrati con un nome e riaprili dopo
-- **Backup del baule**: esporta/importa un file JSON (contiene solo testo cifrato, mai in chiaro)
-- Interfaccia "dossier riservato" in puro HTML/CSS, zero librerie esterne
-
-## 📁 Struttura del progetto
-
-| File | Ruolo |
-|---|---|
-| `index.html` | struttura della pagina |
-| `style.css` | tutto l'aspetto grafico (tema carta/timbro) |
-| `crypto.js` | libreria di crittografia pura (AES-GCM + PBKDF2, Web Crypto API) |
-| `vault.js` | libreria del baule: salva/elimina/esporta/importa (JSON in `localStorage`) |
-| `app.js` | cablaggio UI: bottoni e campi ↔ librerie |
-| `test.mjs` | test automatici (Node.js), 15 controlli |
-| `README.md` | questo file |
+- **Cifratura AES-256-GCM** con chiave derivata dalla parola d'ordine via **PBKDF2-SHA-256** (210.000 iterazioni); salt e IV casuali per ogni messaggio; verifica di integrità (un messaggio manomesso viene rifiutato)
+- **Baule** locale (`localStorage`) per archiviare i messaggi cifrati con un nome, con **backup esporta/importa in JSON** (contiene solo testo cifrato)
+- **Condivisione**: link `#msg=`, QR generato in locale, o foglio di condivisione del dispositivo (Web Share API)
+- **UX & sicurezza d'uso**: mostra/nascondi parola d'ordine, misuratore di robustezza, `Ctrl+Invio` per cifrare, pulsante "Pulisci tutto", **auto-blocco dopo 5 minuti di inattività**
+- Tema "dossier riservato" in puro HTML/CSS, responsive e accessibile (`aria-live`, focus visibile)
 
 ## 🚀 Come si usa
 
-1. Apri `index.html` con un doppio click (funziona anche da file), oppure servi la cartella in locale:
-   ```bash
-   python3 -m http.server 8000
-   # poi vai su http://127.0.0.1:8000
-2. Scrivi la parola d'ordine, poi il testo → 🔒 Cifra → copi la stringa Base64
-3. Per riaprire: incolla la stringa → 🔓 Decifra → stessa parola d'ordine
-4. Facoltativo: salva il messaggio cifrato nel baule con un nome, ed esporta il backup JSON
+1. Apri la pagina: in locale con doppio click su `index.html`, oppure online (GitHub Pages)
+2. Scrivi la **parola d'ordine**, poi il messaggio → **🔒 Cifra** → ottieni una stringa Base64
+3. Chi deve leggerlo: incolla la stringa (o apre il link/QR) → inserisce la stessa parola d'ordine → **🔓 Decifra**
 
-## 🔗 Condivisione sicura (v1.2)
+### Condividere in sicurezza
 
-Dopo aver cifrato si apre il pannello **Condividi**:
+- Il link generato è `index.html#msg=<cifrato>`: la parte dopo `#` **non viene mai inviata a un server**
+- **Regola d'oro**: la parola d'ordine si comunica su un canale separato (voce, SMS), mai nello stesso messaggio del link
+- In locale (`file://`) il link contiene il percorso del tuo PC e non serve agli altri: usa il QR (codifica il testo cifrato) o **📋 Copia**, oppure metti la pagina online
+- Nota: il link può finire nella cronologia del browser — contiene solo testo cifrato, quindi è innocuo
 
-- **🔗 Copia link**: genera `index.html#msg=<cifrato>` — la parte dopo `#` non viene mai inviata a un server
-- **📱 QR**: QR del link generato **in locale** (`qr.js`), da far scansionare di persona
-- **📤 Condividi…**: usa il foglio di condivisione del telefono (WhatsApp, Telegram, email…), con fallback su copia negli appunti
+## 🔒 Sicurezza e privacy
 
-Chi apre il link vede un banner e il campo già riempito: basta inserire la **parola d'ordine** e premere **🔓 Decifra**.
-Regola d'oro: la parola d'ordine si comunica **su un canale diverso** dal link (voce, SMS), mai nello stesso messaggio.
+- Cifratura nel browser via Web Crypto API; la pagina non effettua **alcuna** richiesta di rete (imposto anche via **Content-Security-Policy** restrittiva nel `<head>`)
+- La parola d'ordine **non è recuperabile**: dimenticarla significa perdere i messaggi cifrati
+- I dati vivent solo nel `localStorage` di quel browser; il file di backup contiene solo testo cifrato (AES-256-GCM)
+- Nessun tracker, nessun analytics, nessun cookie
+- Vedi anche [SECURITY.md](SECURITY.md) per il modello di sicurezza e come segnalare vulnerabilità
 
-Nota: se apri la pagina in locale (`file://`), il link contiene il percorso del tuo PC e non serve agli altri — in quel caso il QR codifica il testo cifrato (da incollare) e si usa **📋 Copia**; i link "veri" funzionano solo con la pagina online (GitHub Pages) o servita in rete locale (`python3 -m http.server`).
+## 🧪 Sviluppo
 
-## 🧪 Test
-Con  Node.js installato:
+Struttura del progetto:
 
-node test.mjs
-Verifica: round-trip cifratura/decifratura, salt/IV random, password errata rifiutata,
-manomissione rilevata, baule (salva/elimina/duplicati/JSON corrotto), backup (export/import,
-anti-duplicati, file invalidi rifiutati).
+| File | Ruolo |
+|---|---|
+| `index.html` | struttura della pagina + CSP |
+| `style.css` | tema grafico |
+| `crypto.js` | crittografia pura (AES-GCM + PBKDF2) |
+| `vault.js` | baule + backup JSON |
+| `share.js` | link/QR di condivisione |
+| `qr.js` | generatore QR vendored (MIT, qrcode-generator 1.4.4) |
+| `app.js` | cablaggio UI |
+| `test.mjs` | 26 test automatici (crittografia, sicurezza, baule, condivisione) |
 
-## 🔒 Sicurezza
-Tutta la crittografia avviene nel browser (Web Crypto API): nessun dato viene inviato da nessuna parte
-La parola d'ordine non è recuperabile: dimenticarla significa perdere i messaggi cifrati
-Il baule vive solo nel localStorage di quel browser: esporta il backup JSON e tienilo al sicuro
-Il file di backup contiene solo testo cifrato (AES-256-GCM), mai testo in chiaro
+```bash
+node test.mjs   # esegue tutti i test (richiede Node.js)
+```
 
-## 🔄 Flusso di lavoro (git)
-git pull                                   # prima di lavorare: prendi le novità
-git add . && git commit -m "cosa ho cambiato" && git push   # dopo aver modificato
-git clone https://github.com/TUO-USERNAME/la-cassaforte.git  # la prima volta, su un nuovo PC
-In VS Code basta il pannello Source Control (a sinistra) per fare tutto a click.
+I test girano automaticamente a ogni push tramite **GitHub Actions** (badge in cima a questo README).
 
-## 🗺️ Prossime idee
-PWA installabile offline (manifest + service worker)
-IndexedDB al posto di localStorage
-Moduli ES6 (import/export)
-Test automatici su GitHub Actions a ogni push
+## 📜 Licenza
 
-## VERSIONE 1.2
-
-- v1.2: condivisione in pagina (link `#msg=`, QR locale, Web Share) + test per `share.js`
-- v1.1: footer con firma e info
-- v0.1: versione iniziale (cifra/decifra + baule + backup JSON)
+[MIT](LICENSE) — libero di usare, modificare e ridistribuire.
