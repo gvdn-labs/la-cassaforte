@@ -45,6 +45,8 @@ Dopo aver cifrato si apre il pannello **Condividi**:
 Chi apre il link vede un banner e il campo già riempito: basta inserire la **parola d'ordine** e premere **🔓 Decifra**.
 Regola d'oro: la parola d'ordine si comunica **su un canale diverso** dal link (voce, SMS), mai nello stesso messaggio.
 
+Nota: se apri la pagina in locale (`file://`), il link contiene il percorso del tuo PC e non serve agli altri — in quel caso il QR codifica il testo cifrato (da incollare) e si usa **📋 Copia**; i link "veri" funzionano solo con la pagina online (GitHub Pages) o servita in rete locale (`python3 -m http.server`).
+
 ## 🧪 Test
 Con  Node.js installato:
 

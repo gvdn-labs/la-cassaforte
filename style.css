@@ -119,3 +119,4 @@ footer a { color: var(--red); }#receivedBanner { border-color: var(--red); backg
 .share-panel label { margin-bottom: .5rem; }
 .qr-box { margin-top: .75rem; display: flex; justify-content: center; }
 .qr-box svg { background: #fff; border: 2px solid var(--ink); padding: 8px; }
+.hint.warn { color: var(--red); font-style: normal; }

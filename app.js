@@ -128,7 +128,8 @@ function showSharePanel() {
   const link = buildShareLink(location.href.split('#')[0], payload);
   $('shareLink').value = link;
   $('sharePanel').hidden = false;
-  renderQr(link);
+  $('qrBox').hidden = true;
+  $('shareWarn').hidden = linkShareable(location.protocol);
 }
 
 function renderQr(text) {
@@ -156,8 +157,9 @@ $('btnCopyLink').addEventListener('click', async () => {
 $('btnQr').addEventListener('click', () => {
   const box = $('qrBox');
   if (box.hidden) {
-    if (!$('shareLink').value) { setStatus('✗ Nessun link: cifra prima un messaggio.', 'err'); return; }
-    renderQr($('shareLink').value);
+    if (!$('output').value) { setStatus('✗ Niente da mostrare: cifra prima un messaggio.', 'err'); return; }
+    const qrContent = linkShareable(location.protocol) ? $('shareLink').value : $('output').value;
+    renderQr(qrContent);
   } else {
     box.hidden = true;
   }

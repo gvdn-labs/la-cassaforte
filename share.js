@@ -19,10 +19,14 @@ function parseShareHash(hash) {
   return msg || null;
 }
 
+function linkShareable(protocol) {
+  return protocol === 'https:' || protocol === 'http:';
+}
+
 function buildShareText(link) {
   return 'Messaggio cifrato con La Cassaforte 🔐 Apri questo link e inserisci la parola d\'ordine che ti ho dato a voce: ' + link;
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { buildShareLink, parseShareHash, buildShareText, SHARE_PARAM };
+  module.exports = { buildShareLink, parseShareHash, buildShareText, linkShareable, SHARE_PARAM };
 }

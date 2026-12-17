@@ -4,7 +4,7 @@ import shareLib from './share.js';
 
 const { encryptText, decryptText } = cryptoLib;
 const { listVault, saveToVault, deleteFromVault, exportVault, importVault, VAULT_KEY } = vaultLib;
-const { buildShareLink, parseShareHash, buildShareText } = shareLib;
+const { buildShareLink, parseShareHash, buildShareText, linkShareable } = shareLib;
 
 const password = 'cavallo-sicuro-123';
 const secret = 'Messaggio segreto: ci vediamo alle 18! àèìòù unicode 🔐';
@@ -131,5 +131,8 @@ console.log('PASS: buildShareLink rifiuta payload vuoto');
 
 if (!buildShareText(link).includes(link)) { console.error('FAIL: testo di condivisione senza link'); process.exit(1); }
 console.log('PASS: buildShareText include il link');
+
+if (linkShareable('file:') !== false || linkShareable('https:') !== true || linkShareable('http:') !== true) { console.error('FAIL: linkShareable'); process.exit(1); }
+console.log('PASS: linkShareable — file:// non condivisibile, http/https sì');
 
 console.log('Tutti i test superati ✅');

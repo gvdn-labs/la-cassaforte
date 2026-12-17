@@ -45,6 +45,7 @@
       </div>
       <div id="qrBox" class="qr-box" hidden></div>
       <p class="hint">Il link contiene solo testo cifrato (dopo # non viene mai inviato a un server). La parola d'ordine va data su un canale separato: mai nello stesso messaggio!</p>
+      <p id="shareWarn" class="hint warn" hidden>⚠️ Pagina aperta in locale (file://): il link contiene il percorso del tuo PC e non serve agli altri. Per condividere ora usa <strong>📋 Copia</strong> (testo cifrato da incollare) o il QR; per avere link veri metti la pagina online (GitHub Pages) o avviala con <code>python3 -m http.server</code>.</p>
     </div>
     <p id="status"></p>
     <p class="hint">Tutto resta nel tuo browser: il testo non esce mai dal computer. AES-256-GCM, chiave derivata dalla parola d'ordine con PBKDF2.</p>
