@@ -60,3 +60,14 @@ I test girano automaticamente a ogni push tramite **GitHub Actions** (badge in c
 ## 📜 Licenza
 
 [MIT](LICENSE)
+
+---
+
+## 🔒 Versione supportata?
+
+Questo tool è **free e open source**: lo usi, lo forki, lo modifichi.
+Se però ti serve una versione **supportata**, l'integrazione nel tuo stack o un **audit di sicurezza** (review del codice, threat model, hardening), lavoriamo insieme:
+
+👉 **[Prenota l'audit su ctrlspc.com](https://ctrlspc.com/checkout/consulenza/)**
+
+Sito: [ctrlspc.com](https://ctrlspc.com) — automazioni e AI per aziende.
